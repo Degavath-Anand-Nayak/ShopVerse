@@ -8,6 +8,8 @@ interface CartItem {
   image: string;
   category: string;
   quantity: number;
+  rating: number; // Store rating with item
+  deliveryTime?: "15min" | "30min" | "1hour"; // Store delivery time with item
 }
 
 interface CartState {
@@ -30,7 +32,8 @@ const cartSlice = createSlice({
       } else {
         state.items.push({
           ...product,
-          quantity: 1
+          quantity: 1,
+          rating: product.rating || 0
         });
       }
       state.totalPrice += product.price;

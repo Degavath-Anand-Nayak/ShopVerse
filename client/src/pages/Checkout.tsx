@@ -75,16 +75,33 @@ export default function Checkout() {
     if (formData.cardNumber && formData.expiryDate && formData.cvv) {
       // Simulate payment processing
       const today = new Date();
-      const deliveryDate = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000);
       
+      // Calculate delivery date based on fastest product in cart
+      let deliveryMinutes = 120; // default to 2 hours
+      
+      for (const item of cart.items) {
+        if (item.deliveryTime === "15min") {
+          deliveryMinutes = Math.min(deliveryMinutes, 15);
+        } else if (item.deliveryTime === "30min") {
+          deliveryMinutes = Math.min(deliveryMinutes, 30);
+        } else if (item.deliveryTime === "1hour") {
+          deliveryMinutes = Math.min(deliveryMinutes, 60);
+        }
+      }
+      
+      const deliveryDate = new Date(today.getTime() + deliveryMinutes * 60 * 1000);
+
+      const timeOptions: any = { hour: '2-digit', minute: '2-digit', hour12: true };
+      const deliveryTimeStr = deliveryDate.toLocaleTimeString('en-US', timeOptions);
       const orderId = `ORD-${Date.now()}`;
+      
       setOrderData({
         id: orderId,
-        date: today.toLocaleDateString(),
-        deliveryDate: deliveryDate.toLocaleDateString(),
+        date: today.toLocaleDateString('en-IN'),
+        deliveryDate: `By ${deliveryTimeStr} Today`,
         total: cart.totalPrice
       });
-      
+
       setStep("confirmation");
     } else {
       alert("Please fill all payment details");
@@ -98,28 +115,28 @@ export default function Checkout() {
 
   return (
     <div className="cart-container">
-      <header className="header">
+      <header className="header" style={{ background: 'linear-gradient(135deg, #00b4db 0%, #0083b0 100%)', color: 'white', boxShadow: '0 4px 12px rgba(0, 180, 219, 0.3)' }}>
         <div className="header-content">
-          <button onClick={() => navigate(-1)} className="back-btn">← Back</button>
-          <h1 className="logo">Checkout</h1>
+          <button onClick={() => navigate(-1)} className="back-btn" style={{ color: 'white', fontWeight: 600 }}>← Back</button>
+          <h1 className="logo" style={{ fontSize: 24, fontWeight: 800 }}>🛒 Quickart</h1>
           <div style={{ width: "80px" }}></div>
         </div>
       </header>
 
       <main className="checkout-content">
         <div className="checkout-steps">
-          <div className={`step ₹{step === "address" ? "active" : ""} ₹{step !== "address" ? "completed" : ""}`}>
-            <div className="step-number">1</div>
-            <div className="step-label">Address</div>
+          <div className={`step ${step === "address" ? "active" : ""} ${step !== "address" ? "completed" : ""}`} style={{ color: step === "address" ? '#00b4db' : '#999' }}>
+            <div className="step-number" style={{ background: step === "address" ? '#00b4db' : '#ccc', color: 'white' }}>1</div>
+            <div className="step-label">Delivery</div>
           </div>
-          <div className="step-line"></div>
-          <div className={`step ₹{step === "payment" ? "active" : ""} ₹{step === "confirmation" ? "completed" : ""}`}>
-            <div className="step-number">2</div>
+          <div className="step-line" style={{ background: step !== "address" ? '#00b4db' : '#ddd' }}></div>
+          <div className={`step ${step === "payment" ? "active" : ""} ${step === "confirmation" ? "completed" : ""}`} style={{ color: step === "payment" ? '#00b4db' : '#999' }}>
+            <div className="step-number" style={{ background: step === "payment" ? '#00b4db' : step === "confirmation" ? '#2ecc71' : '#ccc', color: 'white' }}>2</div>
             <div className="step-label">Payment</div>
           </div>
-          <div className="step-line"></div>
-          <div className={`step ₹{step === "confirmation" ? "active" : ""}`}>
-            <div className="step-number">3</div>
+          <div className="step-line" style={{ background: step === "confirmation" ? '#00b4db' : '#ddd' }}></div>
+          <div className={`step ${step === "confirmation" ? "active" : ""}`} style={{ color: step === "confirmation" ? '#2ecc71' : '#999' }}>
+            <div className="step-number" style={{ background: step === "confirmation" ? '#2ecc71' : '#ccc', color: 'white' }}>3</div>
             <div className="step-label">Confirm</div>
           </div>
         </div>
@@ -127,7 +144,7 @@ export default function Checkout() {
         <div className="checkout-container">
           {step === "address" && (
             <form onSubmit={handleAddressSubmit} className="form-section">
-              <h2>Delivery Address</h2>
+              <h2>📍 Delivery Address</h2>
               <div className="form-row">
                 <div className="form-group">
                   <label>First Name *</label>
@@ -136,7 +153,7 @@ export default function Checkout() {
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleAddressChange}
-                    placeholder="Anand"
+                    placeholder="Enter your first name"
                   />
                 </div>
                 <div className="form-group">
@@ -146,7 +163,7 @@ export default function Checkout() {
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleAddressChange}
-                    placeholder="nayak"
+                    placeholder="Enter your last name"
                   />
                 </div>
               </div>
@@ -159,7 +176,7 @@ export default function Checkout() {
                     name="email"
                     value={formData.email}
                     onChange={handleAddressChange}
-                    placeholder="anand@example.com"
+                    placeholder="Enter your email address"
                   />
                 </div>
                 <div className="form-group">
@@ -169,7 +186,7 @@ export default function Checkout() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleAddressChange}
-                    placeholder="+91 98765 43210"
+                    placeholder="Enter your phone number"
                   />
                 </div>
               </div>
@@ -181,7 +198,7 @@ export default function Checkout() {
                   name="address"
                   value={formData.address}
                   onChange={handleAddressChange}
-                  placeholder="Enter Fully Address with Street, Building, etc."
+                  placeholder="Enter your street address"
                 />
               </div>
 
@@ -193,7 +210,7 @@ export default function Checkout() {
                     name="city"
                     value={formData.city}
                     onChange={handleAddressChange}
-                    placeholder="Bangalore"
+                    placeholder="Enter your city"
                   />
                 </div>
                 <div className="form-group">
@@ -203,23 +220,23 @@ export default function Checkout() {
                     name="state"
                     value={formData.state}
                     onChange={handleAddressChange}
-                    placeholder="Karnataka"
+                    placeholder="Enter your state/region"
                   />
                 </div>
               </div>
 
               <div className="form-group">
-                <label>Zip Code *</label>
+                <label>Pin Code *</label>
                 <input
                   type="text"
                   name="zipCode"
                   value={formData.zipCode}
                   onChange={handleAddressChange}
-                  placeholder="Pincode"
+                  placeholder="Enter your postal code"
                 />
               </div>
 
-              <button type="submit" className="btn-primary">
+              <button type="submit" className="btn-primary" style={{ background: '#00b4db', border: 'none' }}>
                 Continue to Payment →
               </button>
             </form>
@@ -227,8 +244,8 @@ export default function Checkout() {
 
           {step === "payment" && (
             <form onSubmit={handlePaymentSubmit} className="form-section">
-              <h2>Payment Information</h2>
-              
+              <h2>💳 Payment Information</h2>
+
               <div className="form-group">
                 <label>Card Number *</label>
                 <input
@@ -236,8 +253,8 @@ export default function Checkout() {
                   name="cardNumber"
                   value={formData.cardNumber}
                   onChange={handlePaymentChange}
-                  placeholder="1234 5678 9012 3456"
-                  maxLength="19"
+                  placeholder="Enter 16-digit card number"
+                  maxLength={19}
                 />
                 <p className="hint">Test card: 4111 1111 1111 1111</p>
               </div>
@@ -250,8 +267,8 @@ export default function Checkout() {
                     name="expiryDate"
                     value={formData.expiryDate}
                     onChange={handlePaymentChange}
-                    placeholder="MM/YY"
-                    maxLength="5"
+                    placeholder="MM/YY e.g., 12/25"
+                    maxLength={5}
                   />
                 </div>
                 <div className="form-group">
@@ -261,8 +278,8 @@ export default function Checkout() {
                     name="cvv"
                     value={formData.cvv}
                     onChange={handlePaymentChange}
-                    placeholder="123"
-                    maxLength="3"
+                    placeholder="Enter 3-digit CVV"
+                    maxLength={3}
                   />
                 </div>
               </div>
@@ -270,25 +287,29 @@ export default function Checkout() {
               <div className="order-summary">
                 <h3>Order Summary</h3>
                 <div className="summary-row">
-                  <span>{cart.items.reduce((sum, item) => sum + item.quantity, 0)} items</span>
-                  <span>₹{cart.totalPrice.toFixed(2)}</span>
+                  <span>Subtotal ({cart.items.reduce((sum, item) => sum + item.quantity, 0)} items)</span>
+                  <span>₹{(cart.totalPrice * 30).toFixed(0)}</span>
                 </div>
                 <div className="summary-row">
                   <span>Shipping</span>
                   <span className="free">FREE</span>
                 </div>
+                <div className="summary-row">
+                  <span>Tax (8%)</span>
+                  <span>₹{(cart.totalPrice * 0.08 * 30).toFixed(0)}</span>
+                </div>
                 <hr />
                 <div className="summary-row total">
                   <span>Total</span>
-                  <span>₹{cart.totalPrice.toFixed(2)}</span>
+                  <span>₹{(cart.totalPrice * 1.08 * 30).toFixed(0)}</span>
                 </div>
               </div>
 
               <div className="form-actions">
-                <button type="button" onClick={() => setStep("address")} className="btn-secondary">
-                  ← Back to Address
+                <button type="button" onClick={() => setStep("address")} className="btn-secondary" style={{ border: '2px solid #ddd' }}>
+                  ← Back to Delivery
                 </button>
-                <button type="submit" className="btn-primary">
+                <button type="submit" className="btn-primary" style={{ background: '#00b4db', border: 'none' }}>
                   Complete Payment →
                 </button>
               </div>
@@ -299,13 +320,13 @@ export default function Checkout() {
             <div className="confirmation-section">
               <div className="confirmation-header">
                 <div className="check-icon">✓</div>
-                <h2>Order Confirmed!</h2>
-                <p>Thank you for your purchase</p>
+                <h2>Order Confirmed! 🎉</h2>
+                <p>Your order has been placed successfully</p>
               </div>
 
               <div className="order-details">
                 <div className="detail-card">
-                  <h3>Order Details</h3>
+                  <h3>📦 Order Details</h3>
                   <div className="detail-row">
                     <span>Order ID:</span>
                     <span className="highlight">{orderData.id}</span>
@@ -316,19 +337,23 @@ export default function Checkout() {
                   </div>
                   <div className="detail-row">
                     <span>Total Amount:</span>
-                    <span className="price">₹{orderData.total.toFixed(2)}</span>
+                    <span className="price">₹{(orderData.total * 30 * 1.08).toFixed(0)}</span>
                   </div>
                 </div>
 
                 <div className="detail-card">
-                  <h3>Delivery Information</h3>
+                  <h3>🚚 Delivery Information</h3>
+                  <div className="detail-row">
+                    <span>Name:</span>
+                    <span>{formData.firstName} {formData.lastName}</span>
+                  </div>
                   <div className="detail-row">
                     <span>Delivery Address:</span>
                     <span>{formData.address}, {formData.city}, {formData.state} {formData.zipCode}</span>
                   </div>
                   <div className="detail-row">
-                    <span>Estimated Delivery:</span>
-                    <span className="delivery-date">{orderData.deliveryDate}</span>
+                    <span>Expected Delivery:</span>
+                    <span className="delivery-date">🛵 {orderData.deliveryDate}</span>
                   </div>
                   <div className="detail-row">
                     <span>Contact:</span>
@@ -337,17 +362,23 @@ export default function Checkout() {
                 </div>
 
                 <div className="detail-card">
-                  <h3>Items Ordered</h3>
-                  {cart.items.map((item) => (
+                  <h3>📋 Items Ordered</h3>
+                  {cart.items.map((item: any) => (
                     <div key={item.id} className="item-row">
                       <span>{item.title.substring(0, 50)}... × {item.quantity}</span>
-                      <span>₹{(item.price * item.quantity).toFixed(2)}</span>
+                      <span>₹{(item.price * item.quantity * 30).toFixed(0)}</span>
                     </div>
                   ))}
                 </div>
 
-                <button onClick={handleConfirmation} className="btn-primary btn-large">
-                  Continue Shopping
+                <div className="info-box">
+                  <p>✅ Your order has been confirmed! A confirmation email will be sent to you shortly.</p>
+                  <p>📱 You can track your order in real-time from your account dashboard.</p>
+                  <p>🚚 Relax, your order is being processed and will be delivered soon!</p>
+                </div>
+
+                <button onClick={handleConfirmation} className="btn-primary btn-large" style={{ background: '#2ecc71', border: 'none' }}>
+                  🛒 Continue Shopping
                 </button>
               </div>
             </div>

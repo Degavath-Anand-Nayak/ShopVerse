@@ -19,10 +19,10 @@ export default function Cart() {
 
   return (
     <div className="cart-container">
-      <header className="header">
+      <header className="header" style={{ background: 'linear-gradient(135deg, #00b4db 0%, #0083b0 100%)', color: 'white', boxShadow: '0 4px 12px rgba(0, 180, 219, 0.3)' }}>
         <div className="header-content">
-          <Link to="/" className="back-btn">← Back</Link>
-          <h1 className="logo">ShopVerse</h1>
+          <Link to="/" className="back-btn" style={{ color: 'white', fontWeight: 600 }}>← Back</Link>
+          <h1 className="logo" style={{ fontSize: 24, fontWeight: 800 }}>🛒 Quickart</h1>
           <div style={{width: '80px'}}></div>
         </div>
       </header>
@@ -44,7 +44,7 @@ export default function Cart() {
                     <div className="item-details">
                       <h4>{item.title}</h4>
                       <p className="item-category">{item.category}</p>
-                      <p className="item-price">₹{item.price.toFixed(2)}</p>
+                      <p className="item-price">₹{(item.price * 30).toFixed(0)}</p>
                       <div className="quantity-control">
                         <button onClick={() => handleQuantityChange(item.id, item.quantity - 1)} className="qty-btn">−</button>
                         <span className="qty-display">{item.quantity}</span>
@@ -52,7 +52,7 @@ export default function Cart() {
                       </div>
                     </div>
                     <div className="item-total">
-                      <p className="total-price">₹{(item.price * item.quantity).toFixed(2)}</p>
+                      <p className="total-price">₹{(item.price * item.quantity * 30).toFixed(0)}</p>
                       <button onClick={() => dispatch(removeFromCart(item.id))} className="remove-btn">Remove</button>
                     </div>
                   </div>
@@ -65,7 +65,7 @@ export default function Cart() {
                 <h3>Order Summary</h3>
                 <div className="summary-row">
                   <span>Subtotal:</span>
-                  <span>₹{cart.totalPrice.toFixed(2)}</span>
+                  <span>₹{(cart.totalPrice * 30).toFixed(0)}</span>
                 </div>
                 <div className="summary-row">
                   <span>Shipping:</span>
@@ -73,14 +73,14 @@ export default function Cart() {
                 </div>
                 <div className="summary-row">
                   <span>Tax:</span>
-                  <span>₹{(cart.totalPrice * 0.08).toFixed(2)}</span>
+                  <span>₹{(cart.totalPrice * 0.08 * 30).toFixed(0)}</span>
                 </div>
                 <hr />
                 <div className="summary-row total">
                   <span>Total:</span>
-                  <span>₹{(cart.totalPrice * 1.08).toFixed(2)}</span>
+                  <span>₹{(cart.totalPrice * 1.08 * 30).toFixed(0)}</span>
                 </div>
-                <button onClick={() => navigate("/checkout")} className="checkout-btn">Proceed to Checkout</button>
+                <button onClick={() => navigate("/checkout")} className="checkout-btn" style={{ background: '#e63946', border: 'none', color: 'white', fontWeight: 600, padding: '12px 24px', borderRadius: 6, cursor: 'pointer', fontSize: 16 }}>Proceed to Checkout</button>
                 <Link to="/" className="continue-shopping">Continue Shopping</Link>
               </div>
             </div>
